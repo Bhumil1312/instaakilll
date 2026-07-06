@@ -33,6 +33,8 @@ Route::get('/insights', function () {
     return view('insights', ['active' => 'insights']);
 })->name('insights');
 
-Route::get('/admin-portal', function () {
-    return view('admin');
-})->name('admin');
+Route::domain('admin.instaakilll.in')->group(function () {
+    Route::get('/', function () {
+        return view('admin');
+    })->name('admin.home');
+});
