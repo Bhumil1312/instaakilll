@@ -12,6 +12,21 @@
     ->orderBy('sort_order')
     ->get();
 
+  $ikProductsJson = json_encode($categories->flatMap->products->map(fn($p) => [
+    'id' => $p->slug,
+    'catId' => $p->category->slug,
+    'name' => $p->name,
+    'packSizes' => $p->pack_sizes ?? [],
+    'actives' => $p->actives,
+    'useCases' => $p->use_cases,
+  ])->values());
+
+  $ikCategoriesJson = json_encode($categories->map(fn($c) => [
+    'id' => $c->slug,
+    'name' => $c->name,
+    'short' => $c->short,
+  ])->values());
+
   $categoryIcons = [
     'cockroach-control' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M2 12h2"/><path d="m4.93 19.07 1.41-1.41"/><path d="M12 22v-2"/><path d="m17.66 19.07-1.41-1.41"/><path d="M22 12h-2"/><path d="m17.66 4.93-1.41 1.41"/><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>',
     'mosquito-control' => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2v20"/><path d="M9.5 2v20"/><path d="M2 9.5h20"/><path d="M2 14.5h20"/></svg>',
@@ -91,26 +106,8 @@
 
 @push('scripts')
 <script>
-  window.IK_PRODUCTS = @json($categories->flatMap->products->map(fn($p) => [
-    'id' => $p->slug,
-    'catId' => $p->category->slug,
-    'name' => $p->name,
-    'packSizes' => $p->pack_sizes ?? [],
-    'actives' => $p->actives,
-    'useCases' => $p->use_cases,
-  ]));
-  window.IK_CATEGORIES = @json($categories->map(fn($c) => [
-    'id' => $c->slug,
-    'name' => $c->name,
-    'short' => $c->short,
-  ]));
-  window.IK_OFFERS = @json(\App\Models\Offer::where(fn($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', now()))->get()->map(fn($o) => [
-    'id' => 'off-' . $o->id,
-    'productId' => $o->product->slug,
-    'label' => $o->label,
-    'discount' => $o->discount_percent,
-    'end' => $o->end_date?->format('Y-m-d'),
-  ]));
+  window.IK_PRODUCTS = {!! $ikProductsJson !!};
+  window.IK_CATEGORIES = {!! $ikCategoriesJson !!};
 </script>
 <script type="module" src="{{ asset('assets/js/products.js') }}"></script>
 <script type="module">
