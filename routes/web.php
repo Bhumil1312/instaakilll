@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::domain('admin.instaakilll.in')->group(function () {
+    Route::get('/', function () {
+        return view('admin');
+    })->name('admin.home');
+});
+
 Route::get('/', function () {
     return view('home', ['active' => 'home']);
 })->name('home');
@@ -32,9 +38,3 @@ Route::get('/contact', function () {
 Route::get('/insights', function () {
     return view('insights', ['active' => 'insights']);
 })->name('insights');
-
-Route::domain('admin.instaakilll.in')->group(function () {
-    Route::get('/', function () {
-        return view('admin');
-    })->name('admin.home');
-});
