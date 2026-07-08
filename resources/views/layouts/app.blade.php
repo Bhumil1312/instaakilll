@@ -32,7 +32,6 @@
   "@@context": "https://schema.org",
   "@@type": "Organization",
   "name": "Instaakilll Pesticide",
-  "alternateName": ["Insta Kill", "Instakil", "Instaakil", "Instaakilll"],
   "url": "https://instaakilll.in/",
   "logo": "{{ asset('assets/images/Logo-without-BG.svg') }}",
   "description": "Manufacturer of research-backed cockroach, mosquito, termite and public health pesticides for professional pest control operators and institutions.",
@@ -51,6 +50,8 @@
     }
   ],
   "sameAs": [
+    "https://instaakilll.in",
+    "https://instaakilll.in"
   ]
 }
   </script>

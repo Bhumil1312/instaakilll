@@ -32,8 +32,11 @@
     </ul>
   </div>
   <div>
-    <h3 class="footer-heading">Also known as</h3>
-    <p class="footer-text" style="font-size: 0.85rem; opacity: 0.7;">Insta Kill · Instakil · Instaakil · Instaakilll</p>
+    <h3 class="footer-heading">Follow</h3>
+    <ul class="footer-links">
+      <li><a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      <li><a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+    </ul>
   </div>
 </div>
 <div class="footer-bottom">
