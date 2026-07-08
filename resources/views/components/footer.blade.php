@@ -42,6 +42,5 @@
 <div class="footer-bottom">
   <div class="container footer-bottom-inner">
     <p>© {{ date('Y') }} Instaakilll &amp; Instaakilll Pesticide. All rights reserved.</p>
-    <p>Site by Instaakilll <a href="https://admin.instaakilll.in" target="_blank" style="color: inherit; text-decoration: none; opacity: 0.5;">·</a> digital team.</p>
   </div>
 </div>
