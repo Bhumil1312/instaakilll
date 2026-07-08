@@ -29,22 +29,22 @@
 
   <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "Organization",
+  "@@context": "https://schema.org",
+  "@@type": "Organization",
   "name": "Instaakilll Pesticide",
   "alternateName": ["Insta Kill", "Instakil", "Instaakil", "Instaakilll"],
   "url": "https://instaakilll.in/",
   "logo": "{{ asset('assets/images/Logo-without-BG.svg') }}",
   "description": "Manufacturer of research-backed cockroach, mosquito, termite and public health pesticides for professional pest control operators and institutions.",
   "address": {
-    "@type": "PostalAddress",
+    "@@type": "PostalAddress",
     "streetAddress": "Gopin Industrial Park, Segva-Sevni Road",
     "addressLocality": "Gujarat",
     "addressCountry": "IN"
   },
   "contactPoint": [
     {
-      "@type": "ContactPoint",
+      "@@type": "ContactPoint",
       "telephone": "+91-92745-94339",
       "contactType": "sales",
       "availableLanguage": ["English", "Hindi"]
