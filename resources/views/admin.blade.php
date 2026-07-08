@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow" />
   <title>Instaakilll Admin | Nature-inspired Panel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,7 +205,6 @@
       <div class="form-grid" style="grid-template-columns:1fr">
         <input type="hidden" id="edit-cat-id">
         <div class="field"><label>Segment Name</label><input type="text" id="cat-name" placeholder="e.g. Biological Control"></div>
-        <div class="field"><label>System Slug</label><input type="text" id="cat-slug" placeholder="e.g. bio-control"><p style="font-size:11px;color:var(--faint)">Auto-generated from name. Permanent ID.</p></div>
         <div class="field"><label>Core Description</label><textarea id="cat-desc" placeholder="Describe the segment's purpose..."></textarea></div>
       </div>
     </div>
@@ -288,80 +288,118 @@
 <div id="toast-container"></div>
 
 <script>
+const API_BASE = '/api';
+
+let token = sessionStorage.getItem('ik_admin_token') || null;
+
 /* ────────────── AUTH ────────────── */
-let loggedIn = false;
-document.getElementById('login-form').addEventListener('submit', e => {
+document.getElementById('login-form').addEventListener('submit', async e => {
   e.preventDefault();
   const u = document.getElementById('login-user').value.trim();
   const p = document.getElementById('login-pass').value.trim();
-  if(u === 'admin' && p === 'admin123'){
-    loggedIn = true;
+
+  try {
+    const res = await fetch(API_BASE + '/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p }),
+    });
+    if (!res.ok) {
+      document.getElementById('login-error').style.display = 'block';
+      return;
+    }
+    const data = await res.json();
+    token = data.token;
+    sessionStorage.setItem('ik_admin_token', token);
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-shell').style.display = 'grid';
     lucide.createIcons();
+    await loadAll();
     renderAll();
     toast('Access authenticated. Welcome to Command.');
-  } else {
+  } catch {
     document.getElementById('login-error').style.display = 'block';
   }
 });
+
 document.getElementById('logout-btn').addEventListener('click', () => {
-  loggedIn = false;
+  token = null;
+  sessionStorage.removeItem('ik_admin_token');
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('app-shell').style.display = 'none';
   toast('Session terminated safely.', 'info');
 });
 
+/* ────────────── API HELPERS ────────────── */
+function authHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + token,
+  };
+}
+
+async function apiGet(url) {
+  const res = await fetch(API_BASE + url, { headers: authHeaders() });
+  if (!res.ok) { toast('Failed to load data', 'error'); return []; }
+  return res.json();
+}
+
+async function apiPost(url, body) {
+  const res = await fetch(API_BASE + url, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) { const err = await res.json().catch(() => ({})); toast(err.message || 'Operation failed', 'error'); return null; }
+  return res.json();
+}
+
+async function apiPut(url, body) {
+  const res = await fetch(API_BASE + url, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) { const err = await res.json().catch(() => ({})); toast(err.message || 'Update failed', 'error'); return null; }
+  return res.json();
+}
+
+async function apiDelete(url) {
+  const res = await fetch(API_BASE + url, { method: 'DELETE', headers: authHeaders() });
+  if (!res.ok) { toast('Delete failed', 'error'); return false; }
+  return true;
+}
+
 /* ────────────── DATA STORE ────────────── */
-const DEFAULT_CATEGORIES = [
-  {id:'cockroach-control',name:'Cockroach control pesticides',short:'Targeted gel and spray formulations for cockroach infestation.'},
-  {id:'mosquito-control',name:'Mosquito control pesticides',short:'Indoor and outdoor solutions for adult and larval stages.'},
-  {id:'termite-control',name:'Termite control pesticides',short:'Soil and wood treatments for long-lasting termite defence.'},
-  {id:'household-insect',name:'Household insect control',short:'Ready-to-use sprays for common crawling and flying insects.'},
-  {id:'public-health',name:'Public health vector control',short:'Formulations aligned to municipal and institutional programs.'},
-];
+let categories = [];
+let products = [];
+let offers = [];
+let inquiries = JSON.parse(localStorage.getItem('ik_inquiries')) || [];
 
-const DEFAULT_PRODUCTS = [
-  {id:'cr-gel-40',catId:'cockroach-control',name:'Instaakilll CR Gel',packSizes:['15 g'],actives:'Advanced bait matrix with modern molecules',useCases:'Kitchens, restaurants, hospitality, residential'},
-  {id:'cr-spray-40',catId:'cockroach-control',name:'Instaakilll CR 40',packSizes:['40 ml','100 ml'],actives:'Contact knock-down plus long residual',useCases:'Cracks, crevices, drains and damp areas'},
-  {id:'cr-insta',catId:'cockroach-control',name:'Instaakilll Cockroach Spray',packSizes:['250 ml','500 ml'],actives:'Fast knock-down household spray',useCases:'Apartments, homes and small shops'},
-  {id:'ms-liquid-40',catId:'mosquito-control',name:'Instaakilll MS 40 EC',packSizes:['40 ml','500 ml','1 L'],actives:'Synthetic pyrethroid blend',useCases:'Fogging, ULV and residual spray'},
-  {id:'ms-larvicide',catId:'mosquito-control',name:'Instaakilll Larvex',packSizes:['100 ml','250 ml'],actives:'Larvicidal formulation',useCases:'Stagnant water bodies, drains, breeding hotspots'},
-  {id:'ms-insta',catId:'mosquito-control',name:'Instaakilll Mosquito Spray',packSizes:['250 ml'],actives:'Ready-to-use flying insect spray',useCases:'Bedrooms, balconies and verandas'},
-  {id:'tm-soil',catId:'termite-control',name:'Instaakilll TermiGuard',packSizes:['1 L'],actives:'Non-repellent chemistry',useCases:'Pre- and post-construction soil treatment'},
-  {id:'tm-wood',catId:'termite-control',name:'Instaakilll WoodGuard',packSizes:['500 ml','1 L'],actives:'Wood preservative for doors, frames and furniture',useCases:'Wooden fixtures in homes and offices'},
-  {id:'hh-all',catId:'household-insect',name:'Instaakilll All-in-One',packSizes:['250 ml','500 ml'],actives:'Fast knock-down multi-insect formulation',useCases:'Cockroaches, ants and other crawling insects'},
-  {id:'hh-flying',catId:'household-insect',name:'Instaakilll Flying Insect',packSizes:['250 ml'],actives:'Aerosol for flies and mosquitoes',useCases:'Living rooms, shops and reception areas'},
-  {id:'ph-space',catId:'public-health',name:'Instaakilll VectorPro',packSizes:['1 L'],actives:'Space spray concentrate',useCases:'Corporations, municipalities, hospitals and campuses'},
-  {id:'ph-larv',catId:'public-health',name:'Instaakilll PH Larvicide',packSizes:['500 ml','1 L'],actives:'Larvicide for breeding sites',useCases:'Drains, tanks, construction sites'},
-];
-
-let categories = JSON.parse(localStorage.getItem('ik_categories')) || DEFAULT_CATEGORIES;
-let products = JSON.parse(localStorage.getItem('ik_products')) || DEFAULT_PRODUCTS;
-let offers = JSON.parse(localStorage.getItem('ik_offers')) || [
-  {id:'off-1',productId:'ms-liquid-40',label:'Monsoon Special',discount:15,start:'2025-06-01',end:'2026-08-31'},
-];
-let inquiries = JSON.parse(localStorage.getItem('ik_inquiries')) || [
-  {id:'inq-1',customer:'Rajesh Sharma',phone:'9876543210',productId:'cr-gel-40',size:'15 g',qty:'50 units',date:'2026-04-09',status:'pending',notes:'For restaurant chain'},
-];
-
-function sync(){
-  localStorage.setItem('ik_categories', JSON.stringify(categories));
-  localStorage.setItem('ik_products', JSON.stringify(products));
-  localStorage.setItem('ik_offers', JSON.stringify(offers));
-  localStorage.setItem('ik_inquiries', JSON.stringify(inquiries));
+async function loadAll() {
+  const [catData, prodData, offerData] = await Promise.all([
+    apiGet('/admin/categories'),
+    apiGet('/admin/products'),
+    apiGet('/admin/offers'),
+  ]);
+  categories = catData;
+  products = prodData;
+  offers = offerData;
 }
 
-// Ensure defaults are saved if first time
-if (!localStorage.getItem('ik_products')) {
-  sync();
-} else {
-  // Always update our local variables if they exist in storage to avoid using defaults on reload
-  if (localStorage.getItem('ik_categories')) categories = JSON.parse(localStorage.getItem('ik_categories'));
-  if (localStorage.getItem('ik_offers')) offers = JSON.parse(localStorage.getItem('ik_offers'));
-  if (localStorage.getItem('ik_inquiries')) inquiries = JSON.parse(localStorage.getItem('ik_inquiries'));
+function getCat(id) { return categories.find(c => String(c.id) === String(id)); }
+function getProd(id) { return products.find(p => String(p.id) === String(id)); }
+function getOffer(id) { return offers.find(o => String(o.id) === String(id)); }
+function isOfferActive(o) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = o.end_date ? new Date(o.end_date) : null;
+  return !end || end >= today;
 }
-
+function prodOffersMap() {
+  const m = {};
+  offers.forEach(o => { if (!m[o.product_id]) m[o.product_id] = []; m[o.product_id].push(o); });
+  return m;
+}
 
 let currentPackSizes = [];
 let editingProductId = null;
@@ -370,94 +408,80 @@ let editingOfferId = null;
 let deletePendingFn = null;
 
 /* ────────────── HELPERS ────────────── */
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
-function slugify(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
-function getCat(id){ return categories.find(c=>c.id===id); }
-function getProd(id){ return products.find(p=>p.id===id); }
-function getOffer(id){ return offers.find(o=>o.id===id); }
-function isOfferActive(o){
-  const today = new Date(); today.setHours(0,0,0,0);
-  const end = o.end ? new Date(o.end) : null;
-  return !end || end >= today;
-}
-function prodOffersMap(){
-  const m={};
-  offers.forEach(o=>{ if(!m[o.productId]) m[o.productId]=[]; m[o.productId].push(o); });
-  return m;
-}
+function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
 /* ────────────── VIEWS ────────────── */
-function openView(name){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.getElementById('view-'+name).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>{
-    n.classList.toggle('active', n.dataset.view===name);
+function openView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.view === name);
   });
-  const titles = {dashboard:'Dashboard Overview',categories:'Pest Segments',products:'Formulation Catalog',offers:'Campaign Management',inquiries:'Customer Outreach'};
-  document.getElementById('topbar-title').textContent = titles[name]||name;
-  if(name==='dashboard') renderDashboard();
-  if(name==='categories') renderCategories();
-  if(name==='products') renderProducts();
-  if(name==='offers') renderOffers();
-  if(name==='inquiries') renderInquiries('all');
+  const titles = { dashboard: 'Dashboard Overview', categories: 'Pest Segments', products: 'Formulation Catalog', offers: 'Campaign Management', inquiries: 'Customer Outreach' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'categories') renderCategories();
+  if (name === 'products') renderProducts();
+  if (name === 'offers') renderOffers();
+  if (name === 'inquiries') renderInquiries('all');
 }
-document.querySelectorAll('.nav-item[data-view]').forEach(btn=>{
-  btn.addEventListener('click',()=>openView(btn.dataset.view));
+document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => openView(btn.dataset.view));
 });
 
 /* ────────────── MODALS ────────────── */
-function openModal(id){ document.getElementById(id).classList.add('open'); lucide.createIcons(); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-backdrop').forEach(b=>{
-  b.addEventListener('click', e=>{ if(e.target===b) b.classList.remove('open'); });
+function openModal(id) { document.getElementById(id).classList.add('open'); lucide.createIcons(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-backdrop').forEach(b => {
+  b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); });
 });
 
 /* ────────────── TOAST ────────────── */
-function toast(msg, type='success'){
+function toast(msg, type = 'success') {
   const c = document.getElementById('toast-container');
   const t = document.createElement('div');
   t.className = `toast toast-${type}`;
-  t.innerHTML = `<i data-lucide="${type==='success'?'check-circle':(type==='error'?'alert-octagon':'info')}" style="width:18px"></i><span>${msg}</span>`;
+  t.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : (type === 'error' ? 'alert-octagon' : 'info')}" style="width:18px"></i><span>${msg}</span>`;
   c.appendChild(t);
   lucide.createIcons();
-  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(30px)'; setTimeout(()=>t.remove(),400); },3000);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(30px)'; setTimeout(() => t.remove(), 400); }, 3000);
 }
 
 /* ────────────── CONFIRM ────────────── */
-function confirmDelete(title, msg, fn){
+function confirmDelete(title, msg, fn) {
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-msg').textContent = msg;
   deletePendingFn = fn;
   openModal('confirm-modal');
 }
-document.getElementById('confirm-ok-btn').addEventListener('click',()=>{
-  if(deletePendingFn){ deletePendingFn(); deletePendingFn=null; }
+document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+  if (deletePendingFn) { deletePendingFn(); deletePendingFn = null; }
   closeModal('confirm-modal');
 });
 
 /* ────────────── DASHBOARD ────────────── */
-function renderDashboard(){
+function renderDashboard() {
   const kpiGrid = document.getElementById('kpi-grid');
   const activeOffers = offers.filter(isOfferActive);
   kpiGrid.innerHTML = `
     <div class="kpi-card"><div class="kpi-label">Ecosystem Segments</div><div class="kpi-value">${categories.length}</div><div class="kpi-note"><i data-lucide="layers" style="width:12px"></i>Active Taxonomies</div></div>
     <div class="kpi-card"><div class="kpi-label">Authorized SKUs</div><div class="kpi-value">${products.length}</div><div class="kpi-note"><i data-lucide="package" style="width:12px"></i>Formulated Stock</div></div>
     <div class="kpi-card"><div class="kpi-label">Market Campaigns</div><div class="kpi-value">${activeOffers.length}</div><div class="kpi-note"><i data-lucide="sparkles" style="width:12px"></i>Running Deals</div></div>
-    <div class="kpi-card"><div class="kpi-label">Customer Queries</div><div class="kpi-value">${inquiries.length}</div><div class="kpi-note"><span class="kpi-dot" style="background:var(--warning)"></span>${inquiries.filter(i=>i.status==='pending').length} Unattended</div></div>
+    <div class="kpi-card"><div class="kpi-label">Customer Queries</div><div class="kpi-value">${inquiries.length}</div><div class="kpi-note"><span class="kpi-dot" style="background:var(--warning)"></span>${inquiries.filter(i => i.status === 'pending').length} Unattended</div></div>
   `;
   const catList = document.getElementById('dash-cat-list');
-  catList.innerHTML = categories.map(c=>{
-    const count = products.filter(p=>p.catId===c.id).length;
+  catList.innerHTML = categories.map(c => {
+    const count = products.filter(p => String(p.category_id) === String(c.id)).length;
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--divider)">
       <span style="font-weight:600;color:var(--primary-dark)">${c.name}</span>
       <span class="badge badge-muted">${count} items</span>
     </div>`;
   }).join('') || '<div class="empty"><p>No segments formulated yet.</p></div>';
   const offerList = document.getElementById('dash-offers-list');
-  offerList.innerHTML = activeOffers.length ? activeOffers.map(o=>{
-    const prod = getProd(o.productId);
+  offerList.innerHTML = activeOffers.length ? activeOffers.map(o => {
+    const prod = getProd(o.product_id);
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid var(--divider)">
-      <span style="font-size:13px">${prod?prod.name:'Unknown SKU'}</span>
+      <span style="font-size:13px">${prod ? prod.name : 'Unknown SKU'}</span>
       <span class="badge badge-orange">${o.label}</span>
     </div>`;
   }).join('') : '<p style="text-align:center;color:var(--muted);padding:2rem">No campaigns active today.</p>';
@@ -465,15 +489,15 @@ function renderDashboard(){
 }
 
 /* ────────────── CATEGORIES ────────────── */
-function renderCategories(){
+function renderCategories() {
   const tbody = document.getElementById('categories-tbody');
   document.getElementById('cat-count-label').textContent = `${categories.length} segments identified`;
-  tbody.innerHTML = categories.map(c=>{
-    const count = products.filter(p=>p.catId===c.id).length;
+  tbody.innerHTML = categories.map(c => {
+    const count = products.filter(p => String(p.category_id) === String(c.id)).length;
     return `<tr>
       <td style="font-weight:700;color:var(--primary-dark)">${c.name}</td>
-      <td><code style="font-size:11px;background:var(--primary-hi);color:var(--primary);padding:0.25rem 0.5rem;border-radius:6px">${c.id}</code></td>
-      <td style="max-width:300px;white-space:normal;color:var(--text-secondary);font-size:0.85rem">${c.short||'—'}</td>
+      <td><code style="font-size:11px;background:var(--primary-hi);color:var(--primary);padding:0.25rem 0.5rem;border-radius:6px">${c.slug}</code></td>
+      <td style="max-width:300px;white-space:normal;color:var(--text-secondary);font-size:0.85rem">${c.short || '—'}</td>
       <td><span class="badge badge-muted">${count} Stock Items</span></td>
       <td><div class="row-actions">
         <button class="btn btn-ghost btn-sm btn-icon" onclick="editCategory('${c.id}')"><i data-lucide="edit-3" style="width:14px"></i></button>
@@ -483,97 +507,95 @@ function renderCategories(){
   }).join('') || `<tr><td colspan="5"><div style="text-align:center;padding:4rem;color:var(--muted)">No ecosystem segments found.</div></td></tr>`;
   lucide.createIcons();
 }
-function editCategory(id){
+function editCategory(id) {
   const c = getCat(id);
-  if(!c) return;
+  if (!c) return;
   editingCatId = id;
   document.getElementById('cat-modal-title').textContent = 'Modify Segment';
   document.getElementById('edit-cat-id').value = id;
   document.getElementById('cat-name').value = c.name;
-  document.getElementById('cat-slug').value = c.id;
-  document.getElementById('cat-desc').value = c.short||'';
+  document.getElementById('cat-desc').value = c.short || '';
   openModal('add-category-modal');
 }
-document.getElementById('cat-name').addEventListener('input', e=>{
-  if(!editingCatId) document.getElementById('cat-slug').value = slugify(e.target.value);
-});
-function saveCategory(){
+async function saveCategory() {
   const name = document.getElementById('cat-name').value.trim();
-  const slug = document.getElementById('cat-slug').value.trim();
   const short = document.getElementById('cat-desc').value.trim();
-  if(!name||!slug){ toast('Identification required.','error'); return; }
-  if(editingCatId){
-    const c = getCat(editingCatId);
-    c.name=name; c.short=short;
-    if(c.id!==slug){ products.forEach(p=>{ if(p.catId===c.id) p.catId=slug; }); c.id=slug; }
+  if (!name) { toast('Identification required.', 'error'); return; }
+  if (editingCatId) {
+    const result = await apiPut('/admin/categories/' + editingCatId, { name, short });
+    if (!result) return;
+    Object.assign(getCat(editingCatId), result);
     toast('Segment record updated.');
   } else {
-    if(categories.find(c=>c.id===slug)){ toast('ID already registered.','error'); return; }
-    categories.push({id:slug,name,short});
+    const result = await apiPost('/admin/categories', { name, short });
+    if (!result) return;
+    categories.push(result);
     toast('New segment initialized.');
   }
-  sync();
+  editingCatId = null;
   closeModal('add-category-modal');
   renderCategories(); renderDashboard(); populateCategorySelects();
 }
-function deleteCategoryConfirm(id){
+function deleteCategoryConfirm(id) {
   const c = getCat(id);
-  const count = products.filter(p=>p.catId===id).length;
-  confirmDelete('Decommission Segment?', `"${c.name}" and its ${count} dependent SKUs will be removed.`, ()=>{
-    products = products.filter(p=>p.catId!==id);
-    categories = categories.filter(c=>c.id!==id);
-    sync();
+  const count = products.filter(p => String(p.category_id) === String(id)).length;
+  confirmDelete('Decommission Segment?', `"${c.name}" and its ${count} dependent SKUs will be removed.`, async () => {
+    const ok = await apiDelete('/admin/categories/' + id);
+    if (!ok) return;
+    products = products.filter(p => String(p.category_id) !== String(id));
+    categories = categories.filter(c => String(c.id) !== String(id));
     toast('Segment and related stock purged.');
     renderCategories(); renderDashboard(); populateCategorySelects();
   });
 }
 
 /* ────────────── PACK SIZES ────────────── */
-function renderPackSizes(){
+function renderPackSizes() {
   const el = document.getElementById('pack-sizes-display');
-  el.innerHTML = currentPackSizes.map((s,i)=>`
+  el.innerHTML = currentPackSizes.map((s, i) => `
     <span class="pack-tag">${s}<button onclick="removePackSize(${i})" tabindex="-1" style="color:var(--primary);opacity:0.6;margin-left:0.25rem"><i data-lucide="x-circle" style="width:14px"></i></button></span>
   `).join('');
   lucide.createIcons();
 }
-function addPackSize(){
+function addPackSize() {
   const inp = document.getElementById('pack-size-input');
   const v = inp.value.trim();
-  if(!v) return;
-  if(!currentPackSizes.includes(v)){ currentPackSizes.push(v); renderPackSizes(); }
-  inp.value='';
+  if (!v) return;
+  if (!currentPackSizes.includes(v)) { currentPackSizes.push(v); renderPackSizes(); }
+  inp.value = '';
 }
-function removePackSize(i){ currentPackSizes.splice(i,1); renderPackSizes(); }
+function removePackSize(i) { currentPackSizes.splice(i, 1); renderPackSizes(); }
 
 /* ────────────── PRODUCTS ────────────── */
-function populateCategorySelects(){
+function populateCategorySelects() {
   const catFilter = document.getElementById('filter-category');
   const prodCat = document.getElementById('prod-category');
   const offerProd = document.getElementById('offer-product');
   const val = catFilter.value;
-  catFilter.innerHTML = '<option value="">All Segments</option>' + categories.map(c=>`<option value="${c.id}"${c.id===val?' selected':''}>${c.name}</option>`).join('');
-  prodCat.innerHTML = categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-  offerProd.innerHTML = products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  catFilter.innerHTML = '<option value="">All Segments</option>' + categories.map(c => `<option value="${c.id}"${String(c.id) === val ? ' selected' : ''}>${c.name}</option>`).join('');
+  prodCat.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  offerProd.innerHTML = products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
 }
-function renderProducts(){
+function renderProducts() {
   const catFilter = document.getElementById('filter-category').value;
   const offerFilter = document.getElementById('filter-offer').value;
   const om = prodOffersMap();
   let list = products;
-  if(catFilter) list = list.filter(p=>p.catId===catFilter);
-  if(offerFilter==='offer') list = list.filter(p=>om[p.id]&&om[p.id].some(isOfferActive));
-  if(offerFilter==='no-offer') list = list.filter(p=>!om[p.id]||!om[p.id].some(isOfferActive));
+  if (catFilter) list = list.filter(p => String(p.category_id) === String(catFilter));
+  if (offerFilter === 'offer') list = list.filter(p => om[p.id] && om[p.id].some(isOfferActive));
+  if (offerFilter === 'no-offer') list = list.filter(p => !om[p.id] || !om[p.id].some(isOfferActive));
   document.getElementById('products-count-label').textContent = `${list.length} Formulations Active`;
   const tbody = document.getElementById('products-tbody');
-  tbody.innerHTML = list.map(p=>{
-    const cat = getCat(p.catId);
-    const activeOff = om[p.id]?.filter(isOfferActive)||[];
-    const offerCell = activeOff.length ? activeOff.map(o=>`<span class="badge badge-orange">${o.label}</span>`).join(' ') : '<span style="color:var(--faint);font-size:11px">STANDARD PRICE</span>';
+  tbody.innerHTML = list.map(p => {
+    const cat = getCat(p.category_id);
+    const activeOff = om[p.id]?.filter(isOfferActive) || [];
+    const offerCell = activeOff.length ? activeOff.map(o => `<span class="badge badge-orange">${o.label}</span>`).join(' ') : '<span style="color:var(--faint);font-size:11px">STANDARD PRICE</span>';
+    const sizes = p.pack_sizes ? (Array.isArray(p.pack_sizes) ? p.pack_sizes.join(' · ') : p.pack_sizes) : '';
     return `<tr>
       <td style="font-weight:700;color:var(--primary-dark)">${p.name}</td>
-      <td><span class="badge badge-muted">${cat?cat.name:p.catId}</span></td>
-      <td style="font-size:0.85rem;color:var(--text-secondary)">${p.packSizes.join(' · ')}</td>
-      <td style="max-width:200px;white-space:normal;font-size:0.85rem;color:var(--muted)">${p.actives}</td>
+      <td><span class="badge badge-muted">${cat ? cat.name : 'Unknown'}</span></td>
+      <td style="font-size:0.85rem;color:var(--text-secondary)">${sizes}</td>
+      <td style="max-width:200px;white-space:normal;font-size:0.85rem;color:var(--muted)">${p.actives || ''}</td>
       <td>${offerCell}</td>
       <td><div class="row-actions">
         <button class="btn btn-ghost btn-sm btn-icon" onclick="editProduct('${p.id}')"><i data-lucide="edit-3" style="width:14px"></i></button>
@@ -583,76 +605,81 @@ function renderProducts(){
   }).join('') || `<tr><td colspan="6" style="text-align:center;padding:4rem;color:var(--muted)">No formulations detected in this segment.</td></tr>`;
   lucide.createIcons();
 }
-function openAddProduct(){
+function openAddProduct() {
   editingProductId = null;
   currentPackSizes = [];
   document.getElementById('prod-modal-title').textContent = 'New Formulation';
-  document.getElementById('edit-prod-id').value='';
-  document.getElementById('prod-name').value='';
-  document.getElementById('prod-actives').value='';
-  document.getElementById('prod-usecases').value='';
+  document.getElementById('edit-prod-id').value = '';
+  document.getElementById('prod-name').value = '';
+  document.getElementById('prod-actives').value = '';
+  document.getElementById('prod-usecases').value = '';
   renderPackSizes();
   populateCategorySelects();
   openModal('add-product-modal');
 }
-function editProduct(id){
+function editProduct(id) {
   const p = getProd(id);
-  if(!p) return;
+  if (!p) return;
   editingProductId = id;
-  currentPackSizes = [...p.packSizes];
+  currentPackSizes = p.pack_sizes ? [...p.pack_sizes] : [];
   document.getElementById('prod-modal-title').textContent = 'Refine Formulation';
   document.getElementById('edit-prod-id').value = id;
   document.getElementById('prod-name').value = p.name;
-  document.getElementById('prod-actives').value = p.actives;
-  document.getElementById('prod-usecases').value = p.useCases;
+  document.getElementById('prod-actives').value = p.actives || '';
+  document.getElementById('prod-usecases').value = p.use_cases || '';
   populateCategorySelects();
-  document.getElementById('prod-category').value = p.catId;
+  document.getElementById('prod-category').value = p.category_id;
   renderPackSizes();
   openModal('add-product-modal');
 }
-function saveProduct(){
+async function saveProduct() {
   const name = document.getElementById('prod-name').value.trim();
-  const catId = document.getElementById('prod-category').value;
+  const category_id = document.getElementById('prod-category').value;
   const actives = document.getElementById('prod-actives').value.trim();
-  const useCases = document.getElementById('prod-usecases').value.trim();
-  if(!name||!catId||!actives||!useCases){ toast('Incomplete data.','error'); return; }
-  if(currentPackSizes.length===0){ toast('Define at least one pack size.','error'); return; }
-  if(editingProductId){
-    const p = getProd(editingProductId);
-    Object.assign(p, {name,catId,actives,useCases,packSizes:[...currentPackSizes]});
+  const use_cases = document.getElementById('prod-usecases').value.trim();
+  if (!name || !category_id) { toast('Incomplete data.', 'error'); return; }
+  if (currentPackSizes.length === 0) { toast('Define at least one pack size.', 'error'); return; }
+  const body = { name, category_id, actives, use_cases, pack_sizes: [...currentPackSizes] };
+  if (editingProductId) {
+    const result = await apiPut('/admin/products/' + editingProductId, body);
+    if (!result) return;
+    Object.assign(getProd(editingProductId), result);
     toast('Formulation specifications updated.');
   } else {
-    products.push({id:uid(),catId,name,packSizes:[...currentPackSizes],actives,useCases});
+    const result = await apiPost('/admin/products', body);
+    if (!result) return;
+    products.push(result);
     toast('New SKU authorized and added.');
   }
-  sync();
+  editingProductId = null;
   closeModal('add-product-modal');
   renderProducts(); renderDashboard(); populateCategorySelects();
 }
-function deleteProductConfirm(id){
+function deleteProductConfirm(id) {
   const p = getProd(id);
-  confirmDelete('Decommission Stock SKU?', `"${p.name}" will be removed from catalog.`, ()=>{
-    products = products.filter(pr=>pr.id!==id);
-    offers = offers.filter(o=>o.productId!==id);
-    sync();
+  confirmDelete('Decommission Stock SKU?', `"${p.name}" will be removed from catalog.`, async () => {
+    const ok = await apiDelete('/admin/products/' + id);
+    if (!ok) return;
+    products = products.filter(pr => String(pr.id) !== String(id));
+    offers = offers.filter(o => String(o.product_id) !== String(id));
     toast('Product record purged.');
     renderProducts(); renderDashboard(); populateCategorySelects();
   });
 }
 
 /* ────────────── OFFERS ────────────── */
-function renderOffers(){
+function renderOffers() {
   const tbody = document.getElementById('offers-tbody');
   document.getElementById('offers-count-label').textContent = `${offers.length} active campaigns`;
-  tbody.innerHTML = offers.map(o=>{
-    const prod = getProd(o.productId);
+  tbody.innerHTML = offers.map(o => {
+    const prod = getProd(o.product_id);
     const active = isOfferActive(o);
     return `<tr>
-      <td style="font-weight:700;color:var(--primary-dark)">${prod?prod.name:'Unknown SKU'}</td>
+      <td style="font-weight:700;color:var(--primary-dark)">${prod ? prod.name : 'Unknown SKU'}</td>
       <td><span class="badge badge-orange">${o.label}</span></td>
-      <td><strong style="color:var(--primary)">${o.discount}% Benefit</strong></td>
-      <td style="font-size:0.85rem;color:var(--muted)">Until ${o.end||'Infinity'}</td>
-      <td>${active?`<span class="badge badge-green">LIVE</span>`:`<span class="badge badge-muted">CONCLUDED</span>`}</td>
+      <td><strong style="color:var(--primary)">${o.discount_percent}% Benefit</strong></td>
+      <td style="font-size:0.85rem;color:var(--muted)">Until ${o.end_date || 'Infinity'}</td>
+      <td>${active ? `<span class="badge badge-green">LIVE</span>` : `<span class="badge badge-muted">CONCLUDED</span>`}</td>
       <td><div class="row-actions">
         <button class="btn btn-ghost btn-sm btn-icon" onclick="editOffer('${o.id}')"><i data-lucide="edit-3" style="width:14px"></i></button>
         <button class="btn btn-ghost btn-sm btn-icon" onclick="deleteOfferConfirm('${o.id}')" style="color:var(--error);background:var(--error-hi)"><i data-lucide="trash-2" style="width:14px"></i></button>
@@ -661,43 +688,48 @@ function renderOffers(){
   }).join('') || `<tr><td colspan="6" style="text-align:center;padding:4rem;color:var(--muted)">No marketing campaigns currently active.</td></tr>`;
   lucide.createIcons();
 }
-function editOffer(id){
+function editOffer(id) {
   const o = getOffer(id);
-  if(!o) return;
+  if (!o) return;
   editingOfferId = id;
   populateCategorySelects();
-  document.getElementById('offer-modal-title').textContent='Modify Campaign';
-  document.getElementById('offer-product').value=o.productId;
-  document.getElementById('offer-label').value=o.label;
-  document.getElementById('offer-discount').value=o.discount||'';
-  document.getElementById('offer-start').value=o.start||'';
-  document.getElementById('offer-end').value=o.end||'';
+  document.getElementById('offer-modal-title').textContent = 'Modify Campaign';
+  document.getElementById('offer-product').value = o.product_id;
+  document.getElementById('offer-label').value = o.label;
+  document.getElementById('offer-discount').value = o.discount_percent || '';
+  document.getElementById('offer-start').value = o.start_date || '';
+  document.getElementById('offer-end').value = o.end_date || '';
   openModal('add-offer-modal');
 }
-function saveOffer(){
-  const productId = document.getElementById('offer-product').value;
+async function saveOffer() {
+  const product_id = document.getElementById('offer-product').value;
   const label = document.getElementById('offer-label').value.trim();
-  const discount = parseInt(document.getElementById('offer-discount').value)||0;
-  const start = document.getElementById('offer-start').value;
-  const end = document.getElementById('offer-end').value;
-  if(!productId||!label){ toast('Campaign identity required.','error'); return; }
-  if(editingOfferId){
-    const o = getOffer(editingOfferId);
-    Object.assign(o,{productId,label,discount,start,end});
+  const discount_percent = parseInt(document.getElementById('offer-discount').value) || 0;
+  const start_date = document.getElementById('offer-start').value || null;
+  const end_date = document.getElementById('offer-end').value || null;
+  if (!product_id || !label) { toast('Campaign identity required.', 'error'); return; }
+  const body = { product_id, label, discount_percent, start_date, end_date };
+  if (editingOfferId) {
+    const result = await apiPut('/admin/offers/' + editingOfferId, body);
+    if (!result) return;
+    Object.assign(getOffer(editingOfferId), result);
     toast('Campaign parameters updated.');
   } else {
-    offers.push({id:uid(),productId,label,discount,start,end});
+    const result = await apiPost('/admin/offers', body);
+    if (!result) return;
+    offers.push(result);
     toast('Campaign launched successfully.');
   }
-  sync();
+  editingOfferId = null;
   closeModal('add-offer-modal');
   renderOffers(); renderProducts(); renderDashboard();
 }
-function deleteOfferConfirm(id){
+function deleteOfferConfirm(id) {
   const o = getOffer(id);
-  confirmDelete('Terminate Campaign?', `"${o.label}" will be withdrawn immediately.`, ()=>{
-    offers = offers.filter(of=>of.id!==id);
-    sync();
+  confirmDelete('Terminate Campaign?', `"${o.label}" will be withdrawn immediately.`, async () => {
+    const ok = await apiDelete('/admin/offers/' + id);
+    if (!ok) return;
+    offers = offers.filter(of => String(of.id) !== String(id));
     toast('Campaign withdrawn.');
     renderOffers(); renderDashboard();
   });
@@ -705,23 +737,23 @@ function deleteOfferConfirm(id){
 
 /* ────────────── INQUIRIES ────────────── */
 let currentInqTab = 'all';
-function renderInquiries(tab){
+function renderInquiries(tab) {
   currentInqTab = tab;
-  const list = tab==='all' ? inquiries : inquiries.filter(i=>i.status===tab);
+  const list = tab === 'all' ? inquiries : inquiries.filter(i => i.status === tab);
   const tbody = document.getElementById('inquiries-tbody');
-  tbody.innerHTML = list.map(i=>{
-    const prod = getProd(i.productId);
-    const status = i.status==='resolved'
+  tbody.innerHTML = list.map(i => {
+    const prod = products.find(p => p.name && i.productId && p.name.toLowerCase().includes(i.productId.toLowerCase()));
+    const status = i.status === 'resolved'
       ? `<span class="badge badge-green">FULFILLED</span>`
       : `<span class="badge badge-orange">PENDING</span>`;
-    const toggle = i.status==='pending'
+    const toggle = i.status === 'pending'
       ? `<button class="btn btn-ghost btn-sm" onclick="resolveInquiry('${i.id}')">Mark Fulfilled</button>`
       : `<button class="btn btn-ghost btn-sm" onclick="reopenInquiry('${i.id}')">Reopen</button>`;
     return `<tr>
       <td><div style="font-weight:700;color:var(--primary-dark)">${i.customer}</div><div style="font-size:11px;color:var(--muted)">${i.phone}</div></td>
-      <td style="font-weight:600">${prod?prod.name:i.productId}</td>
-      <td><span class="badge badge-muted">${i.size||'—'}</span></td>
-      <td><strong>${i.qty||'—'}</strong></td>
+      <td style="font-weight:600">${prod ? prod.name : i.productId}</td>
+      <td><span class="badge badge-muted">${i.size || '—'}</span></td>
+      <td><strong>${i.qty || '—'}</strong></td>
       <td style="font-size:0.85rem;color:var(--muted)">${i.date}</td>
       <td>${status}</td>
       <td>${toggle}</td>
@@ -729,24 +761,24 @@ function renderInquiries(tab){
   }).join('') || `<tr><td colspan="7" style="text-align:center;padding:4rem;color:var(--muted)">No customer inquiries recorded in this filter.</td></tr>`;
   lucide.createIcons();
 }
-function filterInquiries(tab, btn){
-  document.querySelectorAll('[data-inq-tab]').forEach(t=>t.classList.remove('active'));
+function filterInquiries(tab, btn) {
+  document.querySelectorAll('[data-inq-tab]').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   renderInquiries(tab);
 }
-function resolveInquiry(id){ inquiries.find(i=>i.id===id).status='resolved'; sync(); renderInquiries(currentInqTab); renderDashboard(); toast('Query fulfilled.'); }
-function reopenInquiry(id){ inquiries.find(i=>i.id===id).status='pending'; sync(); renderInquiries(currentInqTab); renderDashboard(); toast('Query reopened for attention.'); }
+function resolveInquiry(id) { inquiries.find(i => i.id === id).status = 'resolved'; localStorage.setItem('ik_inquiries', JSON.stringify(inquiries)); renderInquiries(currentInqTab); renderDashboard(); toast('Query fulfilled.'); }
+function reopenInquiry(id) { inquiries.find(i => i.id === id).status = 'pending'; localStorage.setItem('ik_inquiries', JSON.stringify(inquiries)); renderInquiries(currentInqTab); renderDashboard(); toast('Query reopened for attention.'); }
 
 /* ────────────── GLOBAL SEARCH ────────────── */
-document.getElementById('global-search').addEventListener('input', e=>{
+document.getElementById('global-search').addEventListener('input', e => {
   const q = e.target.value.toLowerCase().trim();
-  if(!q) return;
-  const match = products.find(p=>p.name.toLowerCase().includes(q));
-  if(match){ openView('products'); renderProducts(); }
+  if (!q) return;
+  const match = products.find(p => p.name.toLowerCase().includes(q));
+  if (match) { openView('products'); renderProducts(); }
 });
 
 /* ────────────── INIT ────────────── */
-function renderAll(){
+function renderAll() {
   populateCategorySelects();
   renderDashboard();
 }

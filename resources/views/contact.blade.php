@@ -2,6 +2,10 @@
 
 @section('title', 'Contact Instaakilll | Pesticide manufacturer')
 @section('description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
+@section('og_title', 'Contact Instaakilll | Pesticide Manufacturer Enquiries')
+@section('og_description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
+@section('twitter_title', 'Contact Instaakilll | Pesticide Manufacturer Enquiries')
+@section('twitter_description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
 
 @section('content')
 

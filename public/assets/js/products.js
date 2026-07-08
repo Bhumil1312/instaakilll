@@ -2,6 +2,10 @@ import { mountLayout } from './main.js';
 
 const WHATSAPP_NUMBER = '919033134339';
 
+const SERVER_PRODUCTS = window.IK_PRODUCTS || [];
+const SERVER_CATEGORIES = window.IK_CATEGORIES || [];
+const SERVER_OFFERS = window.IK_OFFERS || [];
+
 const DEFAULT_CATEGORIES = [
   {id:'cockroach-control',name:'Cockroach control pesticides',short:'Targeted gel and spray formulations for cockroach infestation.'},
   {id:'mosquito-control',name:'Mosquito control pesticides',short:'Indoor and outdoor solutions for adult and larval stages.'},
@@ -29,10 +33,30 @@ const DEFAULT_OFFERS = [
   {id:'off-1',productId:'ms-liquid-40',label:'Monsoon Special',discount:15,start:'2025-06-01',end:'2026-08-31'},
 ];
 
-// Load dynamic data from localStorage
-const storedCategories = JSON.parse(localStorage.getItem('ik_categories')) || DEFAULT_CATEGORIES;
-const storedProducts = JSON.parse(localStorage.getItem('ik_products')) || DEFAULT_PRODUCTS;
-const storedOffers = JSON.parse(localStorage.getItem('ik_offers')) || DEFAULT_OFFERS;
+function loadCategories() {
+  const stored = localStorage.getItem('ik_categories');
+  if (stored) return JSON.parse(stored);
+  if (SERVER_CATEGORIES.length) return SERVER_CATEGORIES;
+  return DEFAULT_CATEGORIES;
+}
+
+function loadProducts() {
+  const stored = localStorage.getItem('ik_products');
+  if (stored) return JSON.parse(stored);
+  if (SERVER_PRODUCTS.length) return SERVER_PRODUCTS;
+  return DEFAULT_PRODUCTS;
+}
+
+function loadOffers() {
+  const stored = localStorage.getItem('ik_offers');
+  if (stored) return JSON.parse(stored);
+  if (SERVER_OFFERS.length) return SERVER_OFFERS;
+  return DEFAULT_OFFERS;
+}
+
+const storedCategories = loadCategories();
+const storedProducts = loadProducts();
+const storedOffers = loadOffers();
 
 function isOfferActive(o) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -56,10 +80,9 @@ const CATEGORY_ICONS = {
 function createProductCard(category, product) {
   const sizes = product.packSizes.join(', ');
   const icon = CATEGORY_ICONS[category.id] || CATEGORY_ICONS['household-insect'];
-  
-  // Find active offers for this product
+
   const activeOffers = storedOffers.filter(o => o.productId === product.id && isOfferActive(o));
-  const offerBadge = activeOffers.length > 0 
+  const offerBadge = activeOffers.length > 0
     ? `<div class="offer-pill" style="position: absolute; top: 1rem; right: 1rem; background: #f97316; color: white; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); z-index: 2;">${activeOffers[0].label}</div>`
     : '';
 
@@ -70,9 +93,9 @@ function createProductCard(category, product) {
         <div class="product-icon-box">${icon}</div>
         <div class="product-badge">${category.name.split(' ')[0]}</div>
       </div>
-      <h2 class="product-title">${product.name}</h2>
+      <h3 class="product-title">${product.name}</h3>
       <p class="product-description">${product.actives}</p>
-      
+
       <div class="product-details-grid">
         <div class="detail-item">
           <span class="detail-label">Packs</span>
@@ -141,7 +164,7 @@ function openOrderModal(product, category) {
         <label for="order-name">Your Name</label>
         <input id="order-name" name="name" placeholder="Enter your full name" required />
       </div>
-      
+
       <div class="field-grid">
         <div class="field">
           <label for="order-phone">WhatsApp Number</label>
@@ -174,7 +197,7 @@ function openOrderModal(product, category) {
   `;
 
   backdrop.style.display = 'flex';
-  document.body.style.overflow = 'hidden'; // Prevent scroll
+  document.body.style.overflow = 'hidden';
 
   const closeBtn = modal.querySelector('[data-modal-close]');
   const form = modal.querySelector('[data-order-form]');
@@ -226,7 +249,16 @@ function initProductsPage() {
   const root = document.getElementById('products-root');
   if (!root) return;
 
-  renderCatalog(root);
+  const container = root.querySelector('[data-products-container]');
+
+  const hasLocalStorageData = localStorage.getItem('ik_products') || localStorage.getItem('ik_categories') || localStorage.getItem('ik_offers');
+
+  if (hasLocalStorageData) {
+    if (container) {
+      container.innerHTML = '';
+      renderCatalog(container);
+    }
+  }
 
   const backdrop = document.querySelector('.modal-backdrop');
   const modal = document.querySelector('.modal');
@@ -234,7 +266,7 @@ function initProductsPage() {
     backdrop.style.display = 'none';
   }
 
-  root.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-order-button]');
     if (!btn) return;
 

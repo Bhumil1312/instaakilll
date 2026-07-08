@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Instaakilll | Safer, targeted pest control')
+@section('description', 'Instaakilll manufactures research-backed cockroach, mosquito, termite and household pesticides in India. Trusted by pest control professionals for reliable formulations.')
+@section('og_title', 'Instaakilll | Cockroach, Mosquito & Termite Pesticide Manufacturer India')
+@section('og_description', 'Instaakilll manufactures research-backed cockroach, mosquito, termite and household pesticides in India. Browse our product range for professional pest control.')
+@section('twitter_title', 'Instaakilll | Cockroach, Mosquito & Termite Pesticide Manufacturer India')
+@section('twitter_description', 'Instaakilll manufactures research-backed cockroach, mosquito, termite and household pesticides in India. Browse our product range for professional pest control.')
 
 @section('content')
 <section class="hero hero-immersive" data-hero>
@@ -28,13 +33,13 @@
 
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="hero-eyebrow">Trusted pesticide manufacturer</p>
+      <p class="hero-eyebrow">Trusted pesticide manufacturer in India</p>
       <h1 class="hero-title">
-        Safer, targeted pest control
-        <span class="hero-highlight">engineered for Indian conditions</span>
+        Pest control solutions for
+        <span class="hero-highlight">cockroach, mosquito &amp; termite</span>
       </h1>
       <p class="hero-subtitle">
-        From cockroach gels to mosquito and lizard control concentrates, Instaakilll formulations are built for reliable knock-down and
+        From cockroach gels and mosquito control concentrates to termite defence and household insect sprays, Instaakilll formulations are built for reliable knock-down and
         controlled residual action in homes, housing societies and institutions.
       </p>
 

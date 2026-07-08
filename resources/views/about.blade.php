@@ -2,6 +2,10 @@
 
 @section('title', 'About Instaakilll | Pesticide manufacturing company')
 @section('description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
+@section('og_title', 'About Instaakilll | Pesticide Manufacturing Company India')
+@section('og_description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
+@section('twitter_title', 'About Instaakilll | Pesticide Manufacturing Company India')
+@section('twitter_description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
 
 @section('content')
 <section class="page-hero">

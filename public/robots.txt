@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /assets/catalog/
+Disallow: /admin
+
+Sitemap: https://instaakilll.in/sitemap.xml

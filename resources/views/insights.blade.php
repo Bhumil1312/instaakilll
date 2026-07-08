@@ -2,6 +2,10 @@
 
 @section('title', 'Insights | Materials & best practices in pesticides')
 @section('description', 'Educational content from Instaakilll on pesticide actives, formulation choices and safe application best practices.')
+@section('og_title', 'Insights | Pesticide Materials & Best Practices')
+@section('og_description', 'Educational content from Instaakilll on pesticide actives, formulation choices and safe application best practices for pest control professionals.')
+@section('twitter_title', 'Insights | Pesticide Materials & Best Practices')
+@section('twitter_description', 'Educational content from Instaakilll on pesticide actives, formulation choices and safe application best practices for pest control professionals.')
 
 @section('content')
 <section class="page-hero">
