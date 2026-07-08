@@ -28,6 +28,7 @@ jobs:
 
             /usr/local/bin/php artisan migrate --force
             /usr/local/bin/php artisan db:seed --class=ProductSeeder --force
+            /usr/local/bin/php artisan config:clear
             /usr/local/bin/php artisan config:cache
             /usr/local/bin/php artisan route:clear
             /usr/local/bin/php artisan route:cache
