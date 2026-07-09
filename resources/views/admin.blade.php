@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -29,11 +30,14 @@
   </div>
 </div>
 
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
 <!-- MAIN SHELL -->
 <div class="shell" id="app-shell" style="display:none">
 
   <!-- Sidebar -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-mark"><i data-lucide="leaf"></i></div>
       <div>
@@ -41,23 +45,24 @@
         <div class="sidebar-logo-sub">Central Command</div>
       </div>
     </div>
+    <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="Collapse sidebar"><i data-lucide="chevron-left" style="width:14px"></i></button>
     <nav class="sidebar-nav">
       <div class="sidebar-section-label">General</div>
-      <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-grid" class="icon"></i>Dashboard</button>
+      <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-grid" class="icon"></i><span>Dashboard</span></button>
       <div class="sidebar-section-label">Inventory</div>
-      <button class="nav-item" data-view="categories"><i data-lucide="layers" class="icon"></i>Categories</button>
-      <button class="nav-item" data-view="products"><i data-lucide="package" class="icon"></i>Products</button>
+      <button class="nav-item" data-view="categories"><i data-lucide="layers" class="icon"></i><span>Categories</span></button>
+      <button class="nav-item" data-view="products"><i data-lucide="package" class="icon"></i><span>Products</span></button>
       <div class="sidebar-section-label">Promotion</div>
-      <button class="nav-item" data-view="offers"><i data-lucide="sparkles" class="icon"></i>Offers & Deals</button>
+      <button class="nav-item" data-view="offers"><i data-lucide="sparkles" class="icon"></i><span>Offers & Deals</span></button>
       <div class="sidebar-section-label">Service</div>
-      <button class="nav-item" data-view="inquiries"><i data-lucide="message-circle" class="icon"></i>Inquiries</button>
+      <button class="nav-item" data-view="inquiries"><i data-lucide="message-circle" class="icon"></i><span>Inquiries</span></button>
     </nav>
     <div class="sidebar-footer">
       <div class="sidebar-user">
         <div class="user-avatar">AD</div>
         <div style="flex:1">
-          <div style="font-weight:700;color:var(--primary-dark);font-size:13px">Lead Admin</div>
-          <div style="font-size:11px;color:var(--muted)">{{ config('contact.email_admin') }}</div>
+          <div style="font-weight:700;color:var(--accent-light);font-size:13px">Lead Admin</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.4)">{{ config('contact.email_admin') }}</div>
         </div>
         <button id="logout-btn" style="color:var(--error);opacity:0.6;transition:0.2s" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6"><i data-lucide="power" style="width:18px"></i></button>
       </div>
@@ -68,14 +73,15 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle sidebar"><i data-lucide="menu" style="width:20px"></i></button>
         <span class="topbar-title" id="topbar-title">Dashboard Overview</span>
       </div>
-      <div style="display:flex;align-items:center;gap:1.5rem">
+      <div class="topbar-right">
         <div class="search-bar">
           <i data-lucide="search" class="search-icon"></i>
-          <input type="text" id="global-search" placeholder="Search the ecosystem...">
+          <input type="text" id="global-search" placeholder="Search products...">
         </div>
-        <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost btn-sm"><i data-lucide="external-link" style="width:14px"></i>Live Site</a>
+        <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost btn-sm"><i data-lucide="external-link" style="width:14px"></i><span class="live-site-label">Live Site</span></a>
       </div>
     </header>
 
@@ -93,6 +99,17 @@
         </div>
         
         <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <span class="card-title">Products per Segment</span>
+            <div class="chart-wrap"><canvas id="cat-chart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <span class="card-title">Offer Status</span>
+            <div class="chart-wrap"><canvas id="offer-chart"></canvas></div>
+          </div>
+        </div>
 
         <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem">
           <div class="card">
@@ -406,6 +423,14 @@ let editingProductId = null;
 let editingCatId = null;
 let editingOfferId = null;
 let deletePendingFn = null;
+let chartInstances = {};
+
+/* ── DOM refs ── */
+const sidebar = document.getElementById('sidebar');
+const shell = document.getElementById('app-shell');
+const overlay = document.getElementById('sidebar-overlay');
+const hamburger = document.getElementById('hamburger-btn');
+const collapseBtn = document.getElementById('sidebar-collapse-btn');
 
 /* ────────────── HELPERS ────────────── */
 function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -426,7 +451,13 @@ function openView(name) {
   if (name === 'inquiries') renderInquiries('all');
 }
 document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
-  btn.addEventListener('click', () => openView(btn.dataset.view));
+  btn.addEventListener('click', () => {
+    openView(btn.dataset.view);
+    if (window.innerWidth <= 1024) {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    }
+  });
 });
 
 /* ────────────── MODALS ────────────── */
@@ -769,6 +800,120 @@ function filterInquiries(tab, btn) {
 function resolveInquiry(id) { inquiries.find(i => i.id === id).status = 'resolved'; localStorage.setItem('ik_inquiries', JSON.stringify(inquiries)); renderInquiries(currentInqTab); renderDashboard(); toast('Query fulfilled.'); }
 function reopenInquiry(id) { inquiries.find(i => i.id === id).status = 'pending'; localStorage.setItem('ik_inquiries', JSON.stringify(inquiries)); renderInquiries(currentInqTab); renderDashboard(); toast('Query reopened for attention.'); }
 
+/* ────────────── SIDEBAR TOGGLE ────────────── */
+hamburger.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+});
+
+overlay.addEventListener('click', () => {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+});
+
+collapseBtn.addEventListener('click', () => {
+  shell.classList.toggle('sidebar-collapsed');
+  const icon = collapseBtn.querySelector('i');
+  icon.setAttribute('data-lucide', shell.classList.contains('sidebar-collapsed') ? 'chevron-right' : 'chevron-left');
+  lucide.createIcons();
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 400);
+});
+
+/* ────────────── TABLE SCROLL DETECTION ────────────── */
+function checkTableScroll() {
+  document.querySelectorAll('.table-wrap').forEach(w => {
+    if (w.scrollWidth > w.clientWidth) w.classList.add('can-scroll');
+    else w.classList.remove('can-scroll');
+  });
+}
+window.addEventListener('resize', checkTableScroll);
+
+/* ────────────── CHARTS ────────────── */
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { if (c) c.destroy() });
+  chartInstances = {};
+}
+
+function renderCharts() {
+  destroyCharts();
+  if (!categories.length && !products.length && !offers.length) return;
+
+  const CHART_COLORS = ['#14b8a6','#0d9488','#0f766e','#115e59','#134e4a','#042f2e','#5eead4','#2dd4bf','#99f6e4'];
+
+  // Category distribution doughnut
+  const catCtx = document.getElementById('cat-chart')?.getContext('2d');
+  if (catCtx && categories.length) {
+    const catLabels = categories.map(c => c.name);
+    const catData = categories.map(c => products.filter(p => String(p.category_id) === String(c.id)).length);
+    chartInstances.cat = new Chart(catCtx, {
+      type: 'doughnut',
+      data: {
+        labels: catLabels,
+        datasets: [{
+          data: catData,
+          backgroundColor: CHART_COLORS.slice(0, catLabels.length),
+          borderWidth: 0,
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { font: { family: 'Inter', size: 11 }, padding: 12, usePointStyle: true, pointStyle: 'circle', color: '#475569' }
+          }
+        },
+        animation: { animateRotate: true, duration: 1000 }
+      }
+    });
+  }
+
+  // Offer status chart
+  const offerCtx = document.getElementById('offer-chart')?.getContext('2d');
+  if (offerCtx) {
+    const active = offers.filter(o => {
+      const today = new Date(); today.setHours(0,0,0,0);
+      const end = o.end_date ? new Date(o.end_date) : null;
+      return !end || end >= today;
+    }).length;
+    const concluded = offers.length - active;
+    chartInstances.offer = new Chart(offerCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Active Live', 'Concluded'],
+        datasets: [{
+          data: [active, concluded],
+          backgroundColor: ['#14b8a6', '#e2e8f0'],
+          borderWidth: 0,
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { font: { family: 'Inter', size: 11 }, padding: 12, usePointStyle: true, pointStyle: 'circle', color: '#475569' }
+          }
+        },
+        animation: { animateRotate: true, duration: 1000 }
+      }
+    });
+  }
+}
+
+function renderAll() {
+  populateCategorySelects();
+  renderDashboard();
+  renderCharts();
+  checkTableScroll();
+}
+
 /* ────────────── GLOBAL SEARCH ────────────── */
 document.getElementById('global-search').addEventListener('input', e => {
   const q = e.target.value.toLowerCase().trim();
@@ -778,12 +923,12 @@ document.getElementById('global-search').addEventListener('input', e => {
 });
 
 /* ────────────── INIT ────────────── */
-function renderAll() {
-  populateCategorySelects();
-  renderDashboard();
-}
-
 lucide.createIcons();
+if (token) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'grid';
+  loadAll().then(() => { renderAll(); lucide.createIcons(); });
+}
 </script>
 </body>
 </html>
