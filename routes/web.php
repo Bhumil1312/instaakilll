@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\CatalogueController;
+use App\Http\Controllers\DiscoveryController;
 use Illuminate\Support\Facades\Route;
 
 Route::domain('admin.instaakilll.in')->group(function () {
@@ -16,5 +17,7 @@ Route::get('/products/{slug}', [CatalogueController::class, 'featured'])->name('
 Route::get('/categories/{category}/{slug?}', [CatalogueController::class, 'category'])->whereNumber('category')->name('catalogue.category');
 Route::get('/wholesale', [CatalogueController::class, 'wholesale'])->name('wholesale');
 Route::get('/retailers', [CatalogueController::class, 'retailers'])->name('retailers');
+Route::get('/sitemap.xml', [DiscoveryController::class, 'sitemap'])->name('sitemap');
+Route::get('/llms.txt', [DiscoveryController::class, 'llms'])->name('llms');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/insights', [PageController::class, 'insights'])->name('insights');
