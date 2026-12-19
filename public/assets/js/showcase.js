@@ -3,7 +3,6 @@ import { animal, shadow, dissipate, firstPose, preloadSpray } from './creatures.
 const hero = document.querySelector('.hero');
 const stage = hero.querySelector('.stage');
 const scenes = [...hero.querySelectorAll('.scene')];
-const pause = hero.querySelector('[data-pause]');
 const player = document.querySelector('#player');
 const video = player.querySelector('video');
 const canvas = stage.querySelector('canvas');
@@ -312,24 +311,17 @@ function tick(now) {
 function schedule() {
   cancelAnimationFrame(frame);
   lastTime = null;
-  if (!paused && visible && !document.hidden && !document.querySelector('dialog[open]')) {
+  const productFocused = hero.querySelector('.scene :focus-visible, .pitch :focus-visible');
+  if (!paused && visible && !document.hidden && !productFocused && !document.querySelector('dialog[open]')) {
     frame = requestAnimationFrame(tick);
   }
 }
 
 function setPaused(value) {
   paused = value;
-  hero.classList.toggle('paused', value);
-  pause.setAttribute('aria-label', value ? 'Play animation' : 'Pause animation');
   render();
   schedule();
 }
-pause.addEventListener('click', () => setPaused(!paused));
-hero.querySelector('[data-replay]').addEventListener('click', () => {
-  elapsed = 0;
-  manual = true;
-  setPaused(false);
-});
 hero.querySelectorAll('[data-select]').forEach((button) =>
   button.addEventListener('click', () => {
     select(
@@ -338,9 +330,8 @@ hero.querySelectorAll('[data-select]').forEach((button) =>
     );
   })
 );
-hero.addEventListener('focusin', (event) => {
-  if (event.target.matches('.scene :focus-visible,.pitch :focus-visible')) setPaused(true);
-});
+hero.addEventListener('focusin', schedule);
+hero.addEventListener('focusout', () => queueMicrotask(schedule));
 firstPose
   .then(render)
   .catch(() => {})

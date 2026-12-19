@@ -3,7 +3,7 @@
 @section('description', 'Instaakilll Pesticide manufactures pest control products in Gujarat, India. Explore transparent cockroach gel, syringe, sprays and chalk. Request wholesale and retailer quotes.')
 @push('styles')
   <link rel="preload" as="image" href="{{ asset('assets/images/counter.webp') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/home.css') }}?v=4">
+  <link rel="stylesheet" href="{{ asset('assets/css/home.css') }}?v=5">
 @endpush
 
 @section('content')
@@ -48,11 +48,6 @@
         </div>
       @endforeach
       <canvas aria-hidden="true"></canvas>
-      <div class="playback">
-        <button data-replay aria-label="Replay product animation" title="Replay"><x-icon name="replay"/></button>
-        <button data-pause aria-label="Pause animation"><x-icon name="pause"/><x-icon name="play"/></button>
-      </div>
-      <small class="simulation">Time-compressed illustration</small>
     </div>
     <div class="controls" role="group" aria-label="Choose a product demo">
       @foreach($products as $id => $item)
@@ -130,5 +125,5 @@
 @endsection
 
 @push('scripts')
-<script type="module" src="{{ asset('assets/js/showcase.js') }}?v=3"></script>
+<script type="module" src="{{ asset('assets/js/showcase.js') }}?v=4"></script>
 @endpush

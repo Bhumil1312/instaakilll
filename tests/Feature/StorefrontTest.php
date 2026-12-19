@@ -40,8 +40,9 @@ class StorefrontTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('data-scene="trans-gel"', false)
             ->assertSeeInOrder(['data-id="trans-gel"', 'data-id="trans-in"', 'data-id="spray"'], false)
-            ->assertSee('Replay product animation')
-            ->assertSee('Time-compressed illustration');
+            ->assertDontSee('data-replay', false)
+            ->assertDontSee('data-pause', false)
+            ->assertDontSee('Time-compressed illustration');
 
         foreach (['roach', 'ant', 'termite', 'mosquito', 'mouse', 'gecko'] as $model) {
             $this->assertFileExists(public_path("assets/motion/$model.webp"));

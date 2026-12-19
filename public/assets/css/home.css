@@ -72,9 +72,7 @@
 }
 .hero-actions,
 .demo-link,
-.controls,
-.playback,
-.playback button {
+.controls {
   display: flex;
   align-items: center;
 }
@@ -165,44 +163,6 @@
 .companion .pack {
   width: 100%;
   height: 100%;
-}
-.playback {
-  position: absolute;
-  top: 6%;
-  right: 8%;
-  background: #ffffffe8;
-  border-radius: 40px;
-  box-shadow: 0 2px 20px #0e412613;
-  overflow: hidden;
-}
-.playback button {
-  width: 42px;
-  height: 40px;
-  justify-content: center;
-}
-.playback svg {
-  width: 17px;
-}
-.playback button:hover {
-  background: var(--ink);
-  color: #fff;
-}
-.playback button:focus-visible {
-  outline-offset: -3px;
-}
-.hero:not(.paused) [data-pause] svg:last-child,
-.paused [data-pause] svg:first-child {
-  display: none;
-}
-.simulation {
-  position: absolute;
-  bottom: 1.4%;
-  right: 8%;
-  font-size: 11px;
-  color: #394731;
-  background: #ffffffb8;
-  padding: 2px 8px;
-  border-radius: 12px;
 }
 .pest-row {
   display: grid;
@@ -389,24 +349,6 @@
   }
   .controls svg {
     height: clamp(32px, 10.6vw, 48px);
-  }
-  .simulation {
-    font-size: 9px;
-    bottom: 0;
-    background: none;
-    right: 5%;
-  }
-  .playback {
-    right: auto;
-    left: 5%;
-    top: 8%;
-  }
-  .playback button {
-    width: 34px;
-    height: 35px;
-  }
-  .playback svg {
-    width: 15px;
   }
   .pest-row {
     grid-template-columns: repeat(3, 1fr);
