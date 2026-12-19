@@ -1,29 +1,25 @@
-@props(['active' => 'home'])
-
+@props(['active'])
 <div class="container nav">
-  <a href="{{ route('home') }}" class="nav-logo" aria-label="Instaakilll home">
-    <span class="nav-logo-mark">
-      <img src="{{ asset('assets/images/Logo-without-BG.svg') }}" alt="Instaakilll logo" loading="lazy" />
-    </span>
-    <span class="nav-logo-carousel">
-      <span class="nav-logo-carousel-track">
-        <span class="nav-logo-text">
-          <img src="{{ asset('assets/images/Instaakilll-Name.svg') }}" alt="Instaakilll text" loading="lazy" />
-        </span>
-        <span class="nav-logo-carousel-item">
-          <span class="nav-logo-carousel-item-line">Manufactured by</span>
-          <span class="nav-logo-carousel-item-line">Instaakilll Pesticide</span>
-        </span>
-      </span>
-    </span>
-  </a>
-  <button class="nav-toggle" type="button" aria-label="Toggle navigation" data-nav-toggle>
-    <span></span><span></span><span></span>
-  </button>
-  <nav class="nav-menu">
-    <a href="{{ route('home') }}" class="nav-link {{ $active === 'home' ? 'nav-link--active' : '' }}">Home</a>
-    <a href="{{ route('about') }}" class="nav-link {{ $active === 'about' ? 'nav-link--active' : '' }}">About us</a>
-    <a href="{{ route('products') }}" class="nav-link {{ $active === 'products' ? 'nav-link--active' : '' }}">Products</a>
-    <a href="{{ route('contact') }}" class="nav-link {{ $active === 'contact' ? 'nav-link--active' : '' }}">Contact</a>
+  <x-brand/>
+  <nav id="menu" aria-label="Main">
+    <a href="{{ route('home') }}" @if($active === 'home') aria-current="page" @endif>Home</a>
+    <div class="menu-products">
+      <a href="{{ route('products') }}" @if($active === 'products') aria-current="page" @endif>Products</a>
+      <button type="button" aria-controls="product-links" aria-expanded="false" aria-label="Product menu"><x-icon name="down"/></button>
+      <div id="product-links" hidden>
+        <a href="{{ route('products') }}">All products</a>
+        <a href="{{ route('featured.show', 'transparent-cockroach-gel') }}">Transparent cockroach gel</a>
+        <a href="{{ route('featured.show', 'transparent-cockroach-gel-syringe') }}">Transparent gel syringe</a>
+        <a href="{{ route('home') }}#pests">Find by pest</a>
+        <a href="{{ route('home') }}#demos">Product demos</a>
+      </div>
+    </div>
+    <a href="{{ route('wholesale') }}" @if($active === 'trade') aria-current="page" @endif>For Business</a>
+    <a href="{{ route('about') }}" @if($active === 'about') aria-current="page" @endif>About Us</a>
+    <a href="{{ route('contact') }}" @if($active === 'contact') aria-current="page" @endif>Contact</a>
   </nav>
+  <a class="button" href="{{ route('contact') }}" data-quote><x-icon name="whatsapp"/>Enquire now</a>
+  <button class="menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation">
+    <x-icon name="menu"/><x-icon name="close"/>
+  </button>
 </div>

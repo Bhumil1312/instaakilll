@@ -1,46 +1,31 @@
-@php
-  $phone_number = config('contact.phone');
-  $whatsapp_number = config('contact.whatsapp');
-  $phone_numeric = config('contact.phone_numeric');
-@endphp
-
-<div class="container footer-grid">
+<div class="container footer">
   <div>
-    <div class="footer-logo">
-      <div>
-        <img src="{{ asset('assets/images/Instaakilll-Name.svg') }}" alt="Instaakilll Logo" class="footer-logo-name">
-        <p class="footer-logo-tagline">Manufactured by Instaakilll Pesticide</p>
-      </div>
-    </div>
-    <p class="footer-text">Modern, research-backed pesticide formulations designed for safer, targeted and residue-conscious pest control.</p>
+    <x-brand/>
+    <p>Manufactured by Instaakilll Pesticide</p>
+    <p>{{ config('contact.address') }}</p>
   </div>
   <div>
-    <h3 class="footer-heading">Quick links</h3>
-    <ul class="footer-links">
-      <li><a href="{{ route('home') }}">Home</a></li>
-      <li><a href="{{ route('about') }}">About us</a></li>
-      <li><a href="{{ route('products') }}">Products</a></li>
-      <li><a href="{{ route('contact') }}">Contact</a></li>
-    </ul>
+    <h3>Explore</h3>
+    <a href="{{ route('products') }}">Product catalogue</a>
+    <a href="{{ route('home') }}#demos">Product demos</a>
+    <a href="{{ route('about') }}">About Instaakilll</a>
+    <a href="{{ route('insights') }}">Buying guide</a>
   </div>
   <div>
-    <h3 class="footer-heading">Contact</h3>
-    <ul class="footer-links">
-      <li><a href="tel:{{ $phone_numeric }}">{{ $phone_number }}</a></li>
-      <li><a href="mailto:{{ config('contact.email') }}">{{ config('contact.email') }}</a></li>
-      <li><span>{{ config('contact.hours') }}</span></li>
-    </ul>
+    <h3>Trade enquiries</h3>
+    <a href="{{ route('wholesale') }}">Wholesale & distribution</a>
+    <a href="{{ route('retailers') }}">Retailer supply</a>
+    <a href="{{ route('contact') }}">Contact us</a>
   </div>
   <div>
-    <h3 class="footer-heading">Follow</h3>
-    <ul class="footer-links">
-      <li><a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-      <li><a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-    </ul>
+    <h3>Talk to our team</h3>
+    <a href="tel:+{{ config('contact.phone_numeric') }}">{{ config('contact.phone') }}</a>
+    <a href="mailto:{{ config('contact.email') }}">{{ config('contact.email') }}</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ config('contact.whatsapp') }}?text={{ rawurlencode(config('contact.wa_text')) }}">WhatsApp sales <x-icon name="external"/></a>
+    <p>{{ config('contact.hours') }}</p>
   </div>
 </div>
-<div class="footer-bottom">
-  <div class="container footer-bottom-inner">
-    <p>© {{ date('Y') }} Instaakilll &amp; Instaakilll Pesticide. All rights reserved.</p>
-  </div>
+<div class="container footer-base">
+  <span>© {{ date('Y') }} Instaakilll Pesticide</span>
+  <span>Always read the product label and follow its directions.</span>
 </div>

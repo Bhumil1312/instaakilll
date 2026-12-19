@@ -1,35 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'About Instaakilll | Pesticide manufacturing company')
-@section('description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
-@section('og_title', 'About Instaakilll | Pesticide Manufacturing Company India')
-@section('og_description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
-@section('twitter_title', 'About Instaakilll | Pesticide Manufacturing Company India')
-@section('twitter_description', 'Learn about Instaakilll as a pesticide manufacturer, our story, manufacturing strengths and values around safety and performance.')
+@section('title', 'About Instaakilll Pesticide | Manufacturer in Gujarat, India')
+@section('description', 'Meet Instaakilll Pesticide, a Gujarat-based household and professional pest control manufacturer. Learn about our manufacturing and trade supply.')
 
 @section('content')
 <section class="page-hero">
-  <div class="container hero-split">
-    <div class="hero-content">
-      <p class="breadcrumb">Home · About us</p>
-      <h1 class="page-hero-title">Engineering <br/><span class="hero-highlight">Pest Safety</span></h1>
-      <p class="hero-subtitle">Instaakilll is a pesticide manufacturer focused on practical, high-performing products for pest control operators, institutions and households.</p>
+  <div class="container split">
+    <div>
+      <p class="eyebrow">About Instaakilll</p>
+      <h1>Pesticide manufacturer in Gujarat, India</h1>
+      <p class="lead">Since 2021, Instaakilll Pesticide has focused on pest control products for households, pest control professionals, retailers, wholesalers and institutions.</p>
+      <a class="button" href="{{ route('products') }}">Explore products <x-icon name="arrow"/></a>
     </div>
-    <div class="hero-image-box">
-      <div class="about-carousel-3d" data-about-carousel>
-        <!-- 3D Carousel cards injected by JS -->
-      </div>
-    </div>
+    <div class="lineup"><x-pack product="spray"/><x-pack product="trans-gel"/><x-pack product="drop"/></div>
   </div>
 </section>
 
 <section class="section">
   <div class="container about-grid">
     <div class="about-card floating-card">
-      <div class="about-icon-box">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      </div>
-      <h2 class="section-title">Field Challenges to Formulations</h2>
+      <p class="eyebrow">Our story</p>
+      <h2 class="section-title">From fieldwork to formulation</h2>
       <p class="about-text">Instaakilll started by listening to pest control teams struggling with inconsistent products, unclear labels and limited technical support. Our answer was to build a focused portfolio of formulations that are easy to apply, predictable in performance and backed by responsive documentation.</p>
       <p class="about-text">We combine on-ground feedback with structured R&D, pilot batches and stability testing before scaling any product into full commercial manufacturing.</p>
       <div class="pill-row">
@@ -40,7 +31,7 @@
     </div>
 
     <div class="about-strengths">
-      <h2 class="section-title">Manufacturing Strengths</h2>
+      <h2 class="section-title">Manufacturing strengths</h2>
       <div class="strength-list">
         <div class="strength-item">
           <div class="strength-check">
@@ -92,21 +83,21 @@
     </div>
     
     <div class="usp-grid">
-      <article class="usp-card" data-tilt>
+      <article class="usp-card">
         <div class="usp-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </div>
         <h3 class="usp-title">Reliability</h3>
         <p class="usp-text">We keep formulations and specs consistent so pest control teams can trust every batch to perform like the last one.</p>
       </article>
-      <article class="usp-card" data-tilt>
+      <article class="usp-card">
         <div class="usp-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
         <h3 class="usp-title">Responsibility</h3>
         <p class="usp-text">Safety instructions, dosage guidance and documentation are treated as seriously as the product itself.</p>
       </article>
-      <article class="usp-card" data-tilt>
+      <article class="usp-card">
         <div class="usp-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
@@ -116,11 +107,5 @@
     </div>
   </div>
 </section>
+<x-trade/>
 @endsection
-
-@push('scripts')
-<script type="module">
-  import { mountLayout } from "{{ asset('assets/js/main.js') }}";
-  mountLayout('about');
-</script>
-@endpush

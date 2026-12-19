@@ -1,6 +1,9 @@
-@import url('./base.css');
-@import url('./layout.css');
-@import url('./home.css');
-@import url('./products.css');
-@import url('./about.css');
-@import url('./contact.css');
+@import url('./base.css?v=2');
+@import url('./layout.css?v=2');
+@import url('./products.css?v=2');
+@import url('./about.css?v=2');
+@import url('./contact.css?v=3');
+
+@import url('./quotation.css');
+
+@import url('./discovery.css?v=1');

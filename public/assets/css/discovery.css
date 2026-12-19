@@ -1,0 +1,66 @@
+.breadcrumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 24px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.breadcrumbs li + li::before { content: '/'; padding-right: 7px; color: #829783; }
+.breadcrumbs a, .detail-link:hover, .comparison-table a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.intro-company h1 {font-size:clamp(2rem,3.5vw,3.55rem); text-wrap:balance; max-width:22ch;}
+.intro-company .split > div:first-child {flex:1.5;}
+.company-links {flex:1; display:grid; gap:12px; width:100%;}
+.company-links a {display:flex; gap:14px; align-items:center; border:1px solid var(--line); padding:21px; border-radius:14px; font-size:16px; font-weight:700;}
+.company-links a:hover {background:var(--pale);}
+.company-links .icon:last-child {margin-left:auto;}
+.detail-hero, .product-explainer {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:clamp(28px,5vw,84px); align-items:center;}
+.product-detail-hero {padding-block:clamp(25px,4vw,65px);}
+.detail-hero h1 {font-size:clamp(2.15rem,4.6vw,4.4rem);}
+.detail-actions {display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:22px;}
+.detail-actions .button {margin-top:0;}
+.detail-facts, .buyer-box dl {display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:24px 0;}
+.detail-facts div, .buyer-box dl div {padding-top:12px; border-top:1px solid var(--line);}
+.detail-facts dt, .buyer-box dt {color:var(--quiet);font-size:13px;}
+.detail-facts dd, .buyer-box dd {margin:4px 0 0;font-weight:700;}
+.detail-facts a {text-decoration:underline;text-underline-offset:3px;}
+.detail-photo {margin:0;display:grid;place-items:center;}
+.detail-photo a {position:relative;display:block;}
+.detail-photo img {max-height:500px; width:auto; height:auto; border-radius:18px; box-shadow:0 15px 50px #123e2428;}
+.detail-photo .circle {position:absolute;right:10px;top:10px;background:white;}
+.product-explainer {align-items:start;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);}
+.product-explainer h2 {font-size:clamp(1.65rem,2.6vw,2.5rem);}
+.prose-text {margin-top:16px;max-width:74ch;}
+.buyer-box {background:var(--pale);padding:clamp(22px,3vw,40px);border-radius:22px; border:1px solid var(--line);display:grid;gap:15px;overflow-wrap:anywhere;}
+.buyer-box h2 {font-size:clamp(1.45rem,2vw,2rem);}
+.buyer-box dl {margin:3px 0;grid-template-columns:1fr;}
+.buyer-box .action {justify-content:flex-start;text-align:left;}
+.buyer-box .button {text-align:center;}
+.detail-videos {display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:24px;margin-top:24px;}
+.detail-videos figure {margin:0;}
+.detail-videos video {display:block;width:100%;aspect-ratio:9/16;max-height:460px;background:var(--ink);border-radius:14px;object-fit:contain;}
+.detail-videos figcaption {margin-top:9px;font-weight:700;font-size:14px;}
+.trade-lineup {width:100%;}
+.trade-quote {display:flex;gap:8px;align-items:center;color:#e2ffb9;font-weight:700;font-size:14px;margin-top:15px;}
+.product-info .action + .action {margin-top:0;padding-top:4px;}
+.buyer-questions {margin-top:20px;}
+.buyer-questions details {border-bottom:1px solid var(--line);padding:16px 0;}
+.buyer-questions summary {cursor:pointer;font-weight:750;}
+.buyer-questions p {margin-top:12px;}
+.buyer-checklist {display:grid;gap:15px;padding-left:22px;margin:22px 0 38px;color:var(--quiet);}
+.comparison-table {overflow-x:auto;margin-top:22px;}
+.comparison-table table {width:100%;border-collapse:collapse;text-align:left;}
+.comparison-table th,.comparison-table td {padding:14px;border-bottom:1px solid var(--line);vertical-align:top;}
+.comparison-table thead {background:var(--pale);}
+.comparison-table tbody th {width:43%;font-weight:650;}
+.comparison-table td {color:var(--quiet);}
+@media(max-width:760px){
+  .detail-hero,.product-explainer {grid-template-columns:minmax(0,1fr);gap:28px;}
+  .detail-photo img {max-height:390px;}
+  .detail-videos {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .detail-videos video {max-height:360px;}
+  .comparison-table th,.comparison-table td {padding:12px 8px;font-size:14px;}
+  .intro-company .split {gap:24px;}
+}

@@ -1,11 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Contact Instaakilll | Pesticide manufacturer')
-@section('description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
-@section('og_title', 'Contact Instaakilll | Pesticide Manufacturer Enquiries')
-@section('og_description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
-@section('twitter_title', 'Contact Instaakilll | Pesticide Manufacturer Enquiries')
-@section('twitter_description', 'Reach Instaakilll for product enquiries, distribution opportunities or technical support. Call, email or send a message via the contact form.')
+@section('title', 'Contact Instaakilll Pesticide | Wholesale & Retail Enquiries India')
+@section('description', 'Contact Instaakilll Pesticide in Gujarat for wholesale rates, retail product availability and distribution enquiries. Call or WhatsApp +91 92745 94339.')
 
 @section('content')
 
@@ -16,17 +12,11 @@
 @endphp
 
 <section class="page-hero">
-  <div class="container hero-split">
-    <div class="hero-content">
-      <p class="breadcrumb">Home · Contact us</p>
-      <h1 class="page-hero-title">Let's build a <br/><span class="hero-highlight">Safer Partnership</span></h1>
-      <p class="hero-subtitle">Reach out for product inquiries, distribution opportunities, or technical support. We typically respond within 24 hours.</p>
-    </div>
-    <div class="hero-image-box">
-      <div class="contact-illustration">
-        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.1; color: var(--primary);"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      </div>
-    </div>
+  <div class="container">
+    <p class="eyebrow">Contact us</p>
+    <h1>Contact Instaakilll Pesticide</h1>
+    <p class="lead">Ask our Gujarat manufacturing team about wholesale prices, retailer supply, distribution, product availability or technical support.</p>
+    <button class="button" data-quote>Get trade prices <x-icon name="arrow"/></button>
   </div>
 </section>
 
@@ -39,7 +29,7 @@
         </div>
         <div class="info-content">
           <span class="info-label">Call</span>
-          <a href="tel:{{ $phone_numeric }}" class="info-value">{{ $phone_number }}</a>
+          <a href="tel:+{{ $phone_numeric }}" class="info-value">{{ $phone_number }}</a>
         </div>
       </div>
       <div class="info-card">
@@ -81,9 +71,9 @@
     </div>
 
     <div class="form-container">
-      <form id="contact-form" class="contact-modern-form">
+      <form id="contact-form" class="contact-modern-form" method="post">
         <div class="form-header">
-          <h2 class="form-title">Send a message</h2>
+          <h2 class="form-title">How can we help?</h2>
           <p class="form-subtitle">Fill the details below to start a conversation.</p>
         </div>
         
@@ -101,7 +91,7 @@
         <div class="field-grid">
           <div class="field">
             <label for="phone">Phone Number</label>
-            <input id="phone" name="phone" placeholder="Enter your phone number" required />
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Enter your phone number" required />
           </div>
           <div class="field">
             <label for="topic">Inquiry Topic</label>
@@ -122,10 +112,10 @@
         <div class="form-footer">
           <p class="form-note">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            Redirects to WhatsApp for faster response.
+            Review your message in WhatsApp before sending.
           </p>
-          <button type="submit" class="btn-primary">
-            <span>Send Message</span>
+          <button type="submit" class="button">
+            <span>Continue to WhatsApp</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </button>
         </div>
@@ -134,9 +124,9 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <iframe
+<section class="container">
+  <div>
+    <iframe title="Gopin Industrial Park map"
       class="map"
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
@@ -148,8 +138,7 @@
 
 @push('scripts')
 <script type="module">
-  import { mountLayout } from "{{ asset('assets/js/main.js') }}";
-  mountLayout('contact');
+
 
   const form = document.getElementById('contact-form');
   if (form) {
@@ -168,8 +157,7 @@
       ];
       const text = encodeURIComponent(lines.join('\n'));
       const url = `https://wa.me/{{ config('contact.whatsapp') }}?text=${text}`;
-      window.open(url, '_blank');
-      form.reset();
+      window.open(url, '_blank', 'noopener,noreferrer');
     });
   }
 </script>
