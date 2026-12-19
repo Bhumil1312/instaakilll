@@ -27,7 +27,6 @@ class Product extends Model
 
     public function activeOffers()
     {
-        return $this->hasMany(Offer::class)
-            ->where(fn($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', now()));
+        return $this->hasMany(Offer::class)->active();
     }
 }

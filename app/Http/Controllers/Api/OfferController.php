@@ -9,7 +9,7 @@ class OfferController extends Controller
 {
     public function index()
     {
-        return Offer::where(fn($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', now()))
+        return Offer::active()
             ->with('product')
             ->get()
             ->map(fn($o) => [
