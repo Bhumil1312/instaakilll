@@ -18,8 +18,9 @@ jobs:
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+            set -e
             cd /home/${{ secrets.SSH_USERNAME }}/instaakilll
-            git pull origin main
+            git pull --ff-only origin main
 
             export PATH="$HOME/bin:$PATH"
             /home/${{ secrets.SSH_USERNAME }}/bin/composer install --no-dev --no-interaction --prefer-dist
@@ -27,7 +28,6 @@ jobs:
             rsync -a --delete public/ /home/${{ secrets.SSH_USERNAME }}/public_html/
 
             /usr/local/bin/php artisan migrate --force
-            /usr/local/bin/php artisan db:seed --class=ProductSeeder --force
             /usr/local/bin/php artisan config:clear
             /usr/local/bin/php artisan config:cache
             /usr/local/bin/php artisan route:clear
